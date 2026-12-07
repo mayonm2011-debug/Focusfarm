@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "master-study-backend",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-07",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "master-study-db",
+      "database_id": "REPLACE_WITH_DATABASE_ID"
+    }
+  ]
+}
