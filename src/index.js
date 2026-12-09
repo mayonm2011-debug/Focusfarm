@@ -111,7 +111,54 @@
         }, { status: 500 });
       }
     }
+    // Create Subject API
+    if (url.pathname === "/api/subjects" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const studentId = body.student_id?.trim();
+        const subjectName = body.name?.trim();
 
+        if (!studentId || !subjectName) {
+          return Response.json({
+            success: false,
+            message: "Student ID and subject name are required"
+          }, { status: 400 });
+        }
+
+        const student = await env.DB.prepare(
+          "SELECT id FROM students WHERE id = ?"
+        ).bind(studentId).first();
+
+        if (!student) {
+          return Response.json({
+            success: false,
+            message: "Student not found"
+          }, { status: 404 });
+        }
+
+        const subjectId = crypto.randomUUID();
+
+        await env.DB.prepare(
+          "INSERT INTO subjects (id, student_id, name) VALUES (?, ?, ?)"
+        ).bind(subjectId, studentId, subjectName).run();
+
+        return Response.json({
+          success: true,
+          message: "Subject created successfully",
+          subject: {
+            id: subjectId,
+            student_id: studentId,
+            name: subjectName
+          }
+        }, { status: 201 });
+
+      } catch (error) {
+        return Response.json({
+          success: false,
+          message: "Subject creation failed"
+        }, { status: 500 });
+      }
+    }
     // Unknown route
     return Response.json({
       success: false,
