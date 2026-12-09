@@ -1,4 +1,4 @@
-export default {
+ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
@@ -39,6 +39,7 @@ export default {
         }, { status: 500 });
       }
     }
+
     // Student Registration API
     if (url.pathname === "/api/students" && request.method === "POST") {
       try {
@@ -74,6 +75,43 @@ export default {
         }, { status: 500 });
       }
     }
+
+    // Get Student Information API
+    if (url.pathname.startsWith("/api/students/") && request.method === "GET") {
+      try {
+        const studentId = url.pathname.split("/")[3];
+
+        if (!studentId) {
+          return Response.json({
+            success: false,
+            message: "Student ID is required"
+          }, { status: 400 });
+        }
+
+        const student = await env.DB.prepare(
+          "SELECT id, display_name, created_at FROM students WHERE id = ?"
+        ).bind(studentId).first();
+
+        if (!student) {
+          return Response.json({
+            success: false,
+            message: "Student not found"
+          }, { status: 404 });
+        }
+
+        return Response.json({
+          success: true,
+          student: student
+        });
+
+      } catch (error) {
+        return Response.json({
+          success: false,
+          message: "Failed to retrieve student"
+        }, { status: 500 });
+      }
+    }
+
     // Unknown route
     return Response.json({
       success: false,
