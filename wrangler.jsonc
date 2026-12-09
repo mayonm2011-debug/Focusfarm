@@ -1,4 +1,5 @@
-{
+
+  {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "master-study-backend",
   "main": "src/index.js",
@@ -7,7 +8,7 @@
     {
       "binding": "DB",
       "database_name": "master-study-db",
-      "database_id": "REPLACE_WITH_DATABASE_ID"
+      "database_id": "65875205-df12-4915-9a35-6eaefe666271"
     }
   ]
 }
