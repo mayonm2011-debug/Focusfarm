@@ -39,7 +39,41 @@ export default {
         }, { status: 500 });
       }
     }
+    // Student Registration API
+    if (url.pathname === "/api/students" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const displayName = body.display_name?.trim();
 
+        if (!displayName) {
+          return Response.json({
+            success: false,
+            message: "Student name is required"
+          }, { status: 400 });
+        }
+
+        const studentId = crypto.randomUUID();
+
+        await env.DB.prepare(
+          "INSERT INTO students (id, display_name) VALUES (?, ?)"
+        ).bind(studentId, displayName).run();
+
+        return Response.json({
+          success: true,
+          message: "Student registered successfully",
+          student: {
+            id: studentId,
+            display_name: displayName
+          }
+        }, { status: 201 });
+
+      } catch (error) {
+        return Response.json({
+          success: false,
+          message: "Student registration failed"
+        }, { status: 500 });
+      }
+    }
     // Unknown route
     return Response.json({
       success: false,
