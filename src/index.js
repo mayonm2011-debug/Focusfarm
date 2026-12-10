@@ -159,6 +159,81 @@
         }, { status: 500 });
       }
     }
+   // Start Study Session API
+if (
+  url.pathname === "/api/study-sessions/start" &&
+  request.method === "POST"
+) {
+  try {
+    const body = await request.json();
+
+    const studentId = body.student_id?.trim();
+    const subjectId = body.subject_id?.trim();
+
+    if (!studentId || !subjectId) {
+      return Response.json({
+        success: false,
+        message: "Student ID and subject ID are required"
+      }, { status: 400 });
+    }
+
+    // Verify that the subject belongs to the student
+    const subject = await env.DB.prepare(
+      "SELECT id FROM subjects WHERE id = ? AND student_id = ?"
+    ).bind(subjectId, studentId).first();
+
+    if (!subject) {
+      return Response.json({
+        success: false,
+        message: "Subject not found for this student"
+      }, { status: 404 });
+    }
+
+    // Check for an existing active session
+    const activeSession = await env.DB.prepare(
+      "SELECT id FROM study_sessions WHERE student_id = ? AND end_time IS NULL"
+    ).bind(studentId).first();
+
+    if (activeSession) {
+      return Response.json({
+        success: false,
+        message: "A study session is already active"
+      }, { status: 409 });
+    }
+
+    // Create a new study session
+    const sessionId = crypto.randomUUID();
+    const startTime = new Date().toISOString();
+
+    await env.DB.prepare(
+      `INSERT INTO study_sessions
+      (id, student_id, subject_id, start_time)
+      VALUES (?, ?, ?, ?)`
+    ).bind(
+      sessionId,
+      studentId,
+      subjectId,
+      startTime
+    ).run();
+
+    return Response.json({
+      success: true,
+      message: "Study session started",
+      session: {
+        id: sessionId,
+        student_id: studentId,
+        subject_id: subjectId,
+        start_time: startTime
+      }
+    }, { status: 201 });
+
+  } catch (error) {
+    return Response.json({
+      success: false,
+      message: "Could not start study session"
+    }, { status: 500 });
+  }
+}
     // Unknown route
     return Response.json({
       success: false,
