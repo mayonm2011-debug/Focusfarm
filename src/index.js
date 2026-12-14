@@ -465,17 +465,6 @@ if (
     }, { status: 500 });
   }
 }
-    // Check for an existing active session
-    const activeSession = await env.DB.prepare(
-      "SELECT id FROM study_sessions WHERE student_id = ? AND end_time IS NULL"
-    ).bind(studentId).first();
-
-    if (activeSession) {
-      return Response.json({
-        success: false,
-        message: "A study session is already active"
-      }, { status: 409 });
-    }
     // Unknown route
     return Response.json({
       success: false,
