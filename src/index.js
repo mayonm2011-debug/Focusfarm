@@ -465,6 +465,87 @@ if (
     }, { status: 500 });
   }
 }
+   // ==========================================
+// MASTER STUDY - NOTES API
+// ==========================================
+
+// 1. CREATE NOTE
+if (
+  url.pathname === "/api/notes" &&
+  request.method === "POST"
+) {
+  try {
+    const body = await request.json();
+
+    const studentId = body.student_id?.trim();
+    const subjectId = body.subject_id?.trim() || null;
+    const title = body.title?.trim();
+    const content = body.content?.trim();
+
+    if (!studentId || !title || !content) {
+      return Response.json({
+        success: false,
+        message: "Student ID, title and content are required"
+      }, { status: 400 });
+    }
+
+    const student = await env.DB.prepare(
+      "SELECT id FROM students WHERE id = ?"
+    ).bind(studentId).first();
+
+    if (!student) {
+      return Response.json({
+        success: false,
+        message: "Student not found"
+      }, { status: 404 });
+    }
+
+    if (subjectId) {
+      const subject = await env.DB.prepare(
+        "SELECT id FROM subjects WHERE id = ? AND student_id = ?"
+      ).bind(subjectId, studentId).first();
+
+      if (!subject) {
+        return Response.json({
+          success: false,
+          message: "Subject not found"
+        }, { status: 404 });
+      }
+    }
+
+    const noteId = crypto.randomUUID();
+
+    await env.DB.prepare(`
+      INSERT INTO notes
+      (id, student_id, subject_id, title, content)
+      VALUES (?, ?, ?, ?, ?)
+    `).bind(
+      noteId,
+      studentId,
+      subjectId,
+      title,
+      content
+    ).run();
+
+    return Response.json({
+      success: true,
+      message: "Note created successfully",
+      note: {
+        id: noteId,
+        student_id: studentId,
+        subject_id: subjectId,
+        title: title,
+        content: content
+      }
+    }, { status: 201 });
+
+  } catch (error) {
+    return Response.json({
+      success: false,
+      message: "Note creation failed"
+    }, { status: 500 });
+  }
+}
     // Unknown route
     return Response.json({
       success: false,
