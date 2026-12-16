@@ -89,12 +89,12 @@ export default {
         }, { status: 201 });
 
       } catch (error) {
-        return Response.json({
-          success: false,
-          message: "Student registration failed"
-        }, { status: 500 });
-      }
-    }
+  return Response.json({
+    success: false,
+    message: "Student registration failed",
+    error: error.message
+  }, { status: 500 });
+}
 
     // ==========================================
     // GET STUDENT
