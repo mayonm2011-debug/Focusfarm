@@ -92,9 +92,10 @@ export default {
   return Response.json({
     success: false,
     message: "Student registration failed",
-    error: error.message
+    error: String(error)
   }, { status: 500 });
 }
+ 
 
     // ==========================================
     // GET STUDENT
